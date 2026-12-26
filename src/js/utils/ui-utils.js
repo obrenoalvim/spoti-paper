@@ -34,7 +34,7 @@ export function hideError() {
 
 export function updateMetadata(data) {
     document.getElementById('metaTitle').textContent = data.trackTitle;
-    document.getElementById('metaArtist').textContent = data.subtitleText;
+    document.getElementById('metaArtist').textContent = data.subtitleText || '—';
     document.getElementById('metaDuration').textContent = data.durationText || '—';
     document.getElementById('metaColor').textContent = data.dominant;
     document.getElementById('metadata').style.display = 'flex';
@@ -47,7 +47,7 @@ export function downloadWallpaper(currentTrackData) {
     if (!currentTrackData) return;
     const canvas = document.getElementById('canvas');
     const link = document.createElement('a');
-    link.download = `spotify-wallpaper-${currentTrackData.trackTitle.replace(/[^a-zA-Z0-9]/g, '-')}.png`;
+    link.download = `spotify-wallpaper-${currentTrackData.trackTitle.replace(/[^\p{L}\p{N}]+/gu, '-')}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
 }

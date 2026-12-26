@@ -36,7 +36,7 @@ Creates 1080×1920 wallpapers from your favorite Spotify tracks and albums, usin
 
 ## Requirements
 
-- Node.js 18+ (Vite 5)
+- Node.js 20.19+ (Vite 8)
 - A Spotify Developer account (for authentication and full metadata)
 
 ## Running it
@@ -69,13 +69,15 @@ Remember to update `VITE_REDIRECT_URI` and the Redirect URI on the Spotify dashb
 ## How to use
 
 - Optional: click "Connect with Spotify" to authenticate and get full metadata (e.g. duration)
-- Paste a Spotify track or album URL, for example:
+- Paste a Spotify track, album, playlist or artist URL, for example:
   - `https://open.spotify.com/track/...`
   - `https://open.spotify.com/album/...`
+  - `https://open.spotify.com/playlist/...`
+  - `https://open.spotify.com/artist/...`
 - Click "Generate Wallpaper" and wait for palette extraction and rendering
 - Click "Download PNG" to save the result
 
-Without login, the app uses Spotify's oEmbed to get basic metadata (no duration). With login, it uses the Web API for full data (tracks and albums, including summed track duration for an album).
+Without login, the app uses Spotify's oEmbed to get basic metadata (no artist or duration). With login, it uses the Web API for full data (tracks and albums, including summed track duration for an album).
 
 ## Project structure
 
@@ -125,7 +127,7 @@ Note: `dist/` holds Vite's packaged build; don't edit its files by hand.
 
 ## Main dependencies
 
-- Vite 5 (bundler and dev server)
+- Vite 8 (bundler and dev server)
 - ColorThief (palette extraction)
 - Spotify Web API and oEmbed
 
@@ -146,7 +148,7 @@ Note: `dist/` holds Vite's packaged build; don't edit its files by hand.
 ## FAQ
 
 **Do I need a Spotify account?**
-No. Without login the app uses Spotify's oEmbed for basic metadata (no duration). With login (OAuth2 with PKCE) it uses the Web API for full data, including the summed duration of an album.
+No. Without login the app uses Spotify's oEmbed for basic metadata (no duration). The artist is not in that answer, so type it in the Subtitle field. With login (OAuth2 with PKCE) it uses the Web API for full data, including the artist and the summed duration of an album. A Spotify app in the Personal tier accepts its owner, who needs Premium, and up to 5 accounts added in User Management; any other account gets a 403 and the app goes back to working without login.
 
 **Is my Spotify token stored?**
 The token is kept in `sessionStorage`. When it expires, the session ends and the app asks for a new login. There is no client secret.

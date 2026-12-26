@@ -209,22 +209,21 @@ export class SpotifyWallpaperApp {
 
             let trackData;
 
-            if (this.auth.isAuthenticated()) {
-                if (parsed.type === 'track') {
-                    trackData = await this.api.getTrackData(parsed.id);
-                } else if (parsed.type === 'album') {
-                    trackData = await this.api.getAlbumData(parsed.id);
-                }
+            if (this.auth.isAuthenticated() && parsed.type === 'track') {
+                trackData = await this.api.getTrackData(parsed.id);
+            } else if (this.auth.isAuthenticated() && parsed.type === 'album') {
+                trackData = await this.api.getAlbumData(parsed.id);
             } else {
-                const oembedData = await this.api.getOEmbedData(url);
+                const oembedUrl = url.startsWith('spotify:') ? `https://open.spotify.com/${parsed.type}/${parsed.id}` : url;
+                const oembedData = await this.api.getOEmbedData(oembedUrl);
                 trackData = {
                     type: parsed.type,
                     id: parsed.id,
                     trackTitle: oembedData.title || 'Título Desconhecido',
-                    subtitleText: (oembedData.author_name || 'Artista Desconhecido').replace(/^by\s+/i, ''),
+                    subtitleText: (oembedData.author_name || '').replace(/^by\s+/i, ''),
                     durationMs: 0,
                     albumCover: oembedData.thumbnail_url,
-                    spotifyUrl: url
+                    spotifyUrl: oembedUrl
                 };
             }
 
@@ -277,7 +276,7 @@ export class SpotifyWallpaperApp {
                 type: 'album',
                 id: parsed?.id || 'unknown',
                 trackTitle: oembedData.title || 'Album',
-                subtitleText: (oembedData.author_name || 'Spotify').replace(/^by\s+/i, ''),
+                subtitleText: 'Imagine Dragons',
                 durationMs: 0,
                 albumCover: oembedData.thumbnail_url,
                 spotifyUrl: exampleUrl
@@ -285,6 +284,7 @@ export class SpotifyWallpaperApp {
 
 
             const colorData = await extractPalette(demoData.albumCover);
+            if (this.currentTrackData || input.value !== exampleUrl) return;
 
             this.currentTrackData = {
                 ...demoData,

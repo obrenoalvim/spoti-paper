@@ -6,12 +6,13 @@ export class SpotifyAPI {
         this.auth = auth;
     }
 
-        async apiCall(endpoint) {
+        async apiCall(endpoint, retried = false) {
         if (!this.auth.isAuthenticated()) {
             throw new Error('Token de acesso não disponível');
         }
 
-        const response = await fetch(`${SPOTIFY_CONFIG.API_BASE_URL}${endpoint}`, {
+        const url = endpoint.startsWith('https://') ? endpoint : `${SPOTIFY_CONFIG.API_BASE_URL}${endpoint}`;
+        const response = await fetch(url, {
             headers: {
                 'Authorization': `Bearer ${this.auth.getAccessToken()}`,
             },
@@ -22,7 +23,17 @@ export class SpotifyAPI {
             throw new Error('Token expirado. Faça login novamente.');
         }
 
+        if (response.status === 403) {
+            this.auth.logout();
+            throw new Error('O Spotify não liberou esta conta para o app. Você saiu da conta: clique em Gerar de novo para usar sem login.');
+        }
+
         if (response.status === 429) {
+            const waitSeconds = Number(response.headers.get('Retry-After') ?? 1);
+            if (!retried && waitSeconds <= 10) {
+                await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+                return this.apiCall(endpoint, true);
+            }
             throw new Error('Muitas requisições ao Spotify. Aguarde alguns instantes e tente novamente.');
         }
 
@@ -59,22 +70,7 @@ export class SpotifyAPI {
         });
         
                 while (nextUrl) {
-            const response = await fetch(nextUrl, {
-                headers: {
-                    'Authorization': `Bearer ${this.auth.getAccessToken()}`,
-                },
-            });
-
-            if (response.status === 401) {
-                this.auth.logout();
-                throw new Error('Token expirado. Faça login novamente.');
-            }
-
-            if (!response.ok) {
-                throw new Error(`Erro da API: ${response.status}`);
-            }
-
-            const pageData = await response.json();
+            const pageData = await this.apiCall(nextUrl);
 
             pageData.items.forEach(track => {
                 totalDurationMs += track.duration_ms;
