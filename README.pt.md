@@ -107,7 +107,7 @@ Observação: a pasta `dist/` contém a versão empacotada pelo Vite; não edite
 
 ## Detalhes técnicos relevantes
 
-- **Autenticação**: PKCE (sem client secret) com code_verifier/code_challenge. Token guardado em sessionStorage; expiração derruba sessão e exige novo login.
+- **Autenticação**: PKCE (sem client secret) com code_verifier/code_challenge. Token guardado em sessionStorage; expiração derruba a sessão, e os dados completos exigem novo login.
 - **Fallback oEmbed**: sem necessidade de token; retorna thumbnail da capa e título/autor.
 - **Canvas e ColorThief**: as imagens são carregadas com `crossOrigin='anonymous'` e `referrerPolicy='no-referrer'`. A extração de cores e o export PNG dependem de CORS correto nas imagens de capa.
 - **Spotify Codes**: o código é renderizado via a URL pública `scannables.scdn.co`; verifique os termos de uso do Spotify Codes antes de usar em produção.
@@ -116,7 +116,7 @@ Observação: a pasta `dist/` contém a versão empacotada pelo Vite; não edite
 
 - CORS em capas: se a imagem não permitir CORS, a extração de cores e/ou o download do canvas podem falhar. Tente outra faixa/álbum ou hospede/roteie imagens com cabeçalhos adequados.
 - Redirect URI: precisa ser idêntico ao configurado no Spotify Dashboard (inclusive protocolo/porta). Em dev, use `http://localhost:5173`.
-- Token expirado: ao receber 401, a app faz logout e pede novo login.
+- Token expirado: ao receber 401, a app faz logout, gera o wallpaper sem login (sem artista e duração) e mostra um aviso.
 - oEmbed: fornece metadados limitados; duração pode aparecer como um traço.
 
 ## Personalização rápida
@@ -151,7 +151,7 @@ Observação: a pasta `dist/` contém a versão empacotada pelo Vite; não edite
 Não. Sem login o app usa o oEmbed do Spotify para metadados básicos (sem duração). O artista não vem nessa resposta, então digite no campo Subtítulo. Com login (OAuth2 com PKCE) ele usa a Web API para dados completos, inclusive o artista e a duração somada de um álbum. Um app do Spotify no plano Personal aceita o dono, que precisa ter Premium, e até 5 contas cadastradas em User Management; qualquer outra recebe 403 e o app volta a funcionar sem login.
 
 **Meu token do Spotify fica salvo?**
-O token fica no `sessionStorage`. Quando expira, a sessão termina e o app pede um novo login. Não há client secret.
+O token fica no `sessionStorage`. Quando expira, a sessão termina e o app segue funcionando sem login até você entrar de novo. Não há client secret.
 
 **Por que o download ou a extração de cores falha em algumas capas?**
 A extração de cores e a exportação em PNG precisam de CORS correto na imagem da capa. Tente outra música ou álbum, ou sirva a imagem por um proxy com os cabeçalhos certos.

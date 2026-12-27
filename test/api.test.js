@@ -69,3 +69,33 @@ test('a 403 on an album page after the first is signed out', async (t) => {
     assert.equal(requested.length, 2);
     assert.equal(signedOut(), 1);
 });
+
+const link = 'https://open.spotify.com/track/abc';
+const parsedLink = { type: 'track', id: 'abc' };
+const oembed = { title: 'Faixa', thumbnail_url: 'https://img.test/cover.jpg' };
+
+for (const [code, notice] of [[401, /login no Spotify venceu/], [403, /não liberou esta conta/]]) {
+    test(`a ${code} falls back to oEmbed and signs out`, async (t) => {
+        const { api, requested, signedOut } = apiWith(t, [status(code), json(oembed)]);
+        const result = await api.getLinkData(link, parsedLink);
+        assert.deepEqual(result.trackData, {
+            type: 'track',
+            id: 'abc',
+            trackTitle: 'Faixa',
+            subtitleText: '',
+            durationMs: 0,
+            albumCover: 'https://img.test/cover.jpg',
+            spotifyUrl: link
+        });
+        assert.match(result.notice, notice);
+        assert.match(requested[1], /\/oembed\?url=/);
+        assert.equal(signedOut(), 1);
+    });
+}
+
+test('a 500 does not fall back to oEmbed', async (t) => {
+    const { api, requested, signedOut } = apiWith(t, [status(500)]);
+    await assert.rejects(api.getLinkData(link, parsedLink), /Erro da API: 500/);
+    assert.equal(requested.length, 1);
+    assert.equal(signedOut(), 0);
+});

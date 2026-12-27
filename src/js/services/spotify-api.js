@@ -18,14 +18,13 @@ export class SpotifyAPI {
             },
         });
 
-        if (response.status === 401) {
-                        this.auth.logout();
-            throw new Error('Token expirado. Faça login novamente.');
-        }
-
-        if (response.status === 403) {
+        if (response.status === 401 || response.status === 403) {
             this.auth.logout();
-            throw new Error('O Spotify não liberou esta conta para o app. Você saiu da conta: clique em Gerar de novo para usar sem login.');
+            const error = new Error(response.status === 401
+                ? 'Seu login no Spotify venceu. Geramos sem ele, então artista e duração não aparecem.'
+                : 'O Spotify não liberou esta conta para o app. Geramos sem login, então artista e duração não aparecem.');
+            error.name = 'SpotifyAuthError';
+            throw error;
         }
 
         if (response.status === 429) {
@@ -42,6 +41,34 @@ export class SpotifyAPI {
         }
 
         return response.json();
+    }
+
+    async getLinkData(url, parsed) {
+        let notice;
+        if (this.auth.isAuthenticated() && (parsed.type === 'track' || parsed.type === 'album')) {
+            try {
+                const trackData = parsed.type === 'track'
+                    ? await this.getTrackData(parsed.id)
+                    : await this.getAlbumData(parsed.id);
+                return { trackData };
+            } catch (error) {
+                if (error.name !== 'SpotifyAuthError') throw error;
+                notice = error.message;
+            }
+        }
+
+        const oembedUrl = url.startsWith('spotify:') ? `https://open.spotify.com/${parsed.type}/${parsed.id}` : url;
+        const oembedData = await this.getOEmbedData(oembedUrl);
+        const trackData = {
+            type: parsed.type,
+            id: parsed.id,
+            trackTitle: oembedData.title || 'Título Desconhecido',
+            subtitleText: (oembedData.author_name || '').replace(/^by\s+/i, ''),
+            durationMs: 0,
+            albumCover: oembedData.thumbnail_url,
+            spotifyUrl: oembedUrl
+        };
+        return { trackData, notice };
     }
 
         async getTrackData(trackId) {

@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Vite upgraded to 8 and ColorThief to 3, and the project now targets Node 24.
 - A Spotify rate limit (HTTP 429) is retried once after the wait Spotify asks for, instead of failing right away.
+- An expired or refused Spotify login no longer stops the wallpaper: you are signed out, it is made without login (no artist or duration) and a short notice says why.
 
 ### Fixed
 
@@ -24,8 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - File names keep accents and non-Latin letters.
 - Drawings started one after another no longer mix together when you change options quickly.
 - The color palette in the portrait Poster style is centered.
+- A refused or failed login no longer shows its error again on every reload, and refusing access is explained in plain words.
 
 ### Security
 
 - The login verifier comes from the browser's secure random generator.
+- The login checks the OAuth `state` parameter before asking for a token.
 - Development and build tools updated, which closes published security flaws.

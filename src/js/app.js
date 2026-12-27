@@ -207,25 +207,7 @@ export class SpotifyWallpaperApp {
                                 await this.renderer.reset();
             }
 
-            let trackData;
-
-            if (this.auth.isAuthenticated() && parsed.type === 'track') {
-                trackData = await this.api.getTrackData(parsed.id);
-            } else if (this.auth.isAuthenticated() && parsed.type === 'album') {
-                trackData = await this.api.getAlbumData(parsed.id);
-            } else {
-                const oembedUrl = url.startsWith('spotify:') ? `https://open.spotify.com/${parsed.type}/${parsed.id}` : url;
-                const oembedData = await this.api.getOEmbedData(oembedUrl);
-                trackData = {
-                    type: parsed.type,
-                    id: parsed.id,
-                    trackTitle: oembedData.title || 'Título Desconhecido',
-                    subtitleText: (oembedData.author_name || '').replace(/^by\s+/i, ''),
-                    durationMs: 0,
-                    albumCover: oembedData.thumbnail_url,
-                    spotifyUrl: oembedUrl
-                };
-            }
+            const { trackData, notice } = await this.api.getLinkData(url, parsed);
 
             if (!trackData.albumCover) {
                 throw new Error('Capa do álbum não encontrada');
@@ -255,6 +237,8 @@ export class SpotifyWallpaperApp {
                         updateMetadata(this.currentTrackData);
             
                         document.getElementById('downloadBtn').disabled = false;
+
+            if (notice) showError(notice);
 
         } catch (error) {
             showError('Erro ao gerar wallpaper: ' + error.message);
