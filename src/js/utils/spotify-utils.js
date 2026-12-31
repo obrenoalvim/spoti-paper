@@ -1,9 +1,9 @@
 
 
 export function parseSpotifyUrl(url) {
-    const regex = /open\.spotify\.com\/(track|album)\/([a-zA-Z0-9]+)/;
-    const match = url.match(regex);
-    
+    const match = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist)\/([a-zA-Z0-9]+)/)
+        || url.match(/^spotify:(track|album|playlist|artist):([a-zA-Z0-9]+)$/);
+
     if (match) {
         return {
             type: match[1],
@@ -16,7 +16,6 @@ export function parseSpotifyUrl(url) {
 
 export function toSpotifyUri(input) {
     if (!input) return null;
-    if (input.startsWith('spotify:')) return input;
     const parsed = parseSpotifyUrl(input);
     if (!parsed) return null;
     return `spotify:${parsed.type}:${parsed.id}`;

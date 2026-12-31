@@ -1,6 +1,7 @@
 
 import { PORTRAIT_SIZE, LANDSCAPE_SIZE, ORIENTATION_LAYOUTS, FONT_CONFIG, COLOR_CONFIG } from '../config.js';
 import { wrapText } from '../utils/format-utils.js';
+import { RenderQueue } from '../utils/render-queue.js';
 
 function mixColor(c1, c2, t) {
     const toRgb = (hex) => hex.replace('#','').match(/.{2}/g).map(n => parseInt(n,16));
@@ -17,15 +18,20 @@ export class CanvasRenderer {
         this.canvas = document.getElementById(canvasId);
         this.ctx = this.canvas.getContext('2d');
         this.settings = {};
+        this.queue = new RenderQueue();
+        this.imageCache = new Map();
+        this.usedUrls = new Set();
     }
 
-    async reset() {
-        this.settings = {};
-        try {
-            this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-            this.ctx.globalCompositeOperation = 'source-over';
-            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        } catch (_) {  }
+    reset() {
+        return this.queue.push(async () => {
+            this.settings = {};
+            try {
+                this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+                this.ctx.globalCompositeOperation = 'source-over';
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            } catch (_) {  }
+        });
     }
 
     getTextColor() {
@@ -37,9 +43,24 @@ export class CanvasRenderer {
         return `${weight} ${size}px ${family}`;
     }
 
-    async renderWallpaper(data, settings = null) {
-        this.settings = settings || {};
+    renderWallpaper(data, settings = null) {
+        return this.queue.push(() => this.drawWallpaper(data, settings));
+    }
 
+    async drawWallpaper(data, settings) {
+        this.settings = settings || {};
+        this.usedUrls = new Set();
+
+        try {
+            await this.drawLayout(data);
+        } finally {
+            for (const src of this.imageCache.keys()) {
+                if (!this.usedUrls.has(src)) this.imageCache.delete(src);
+            }
+        }
+    }
+
+    async drawLayout(data) {
         const orientation = this.settings.orientation === 'landscape' ? 'landscape' : 'portrait';
         const size = orientation === 'landscape' ? LANDSCAPE_SIZE : PORTRAIT_SIZE;
         this.canvas.width = size.WIDTH;
@@ -366,115 +387,91 @@ export class CanvasRenderer {
         this.ctx.fill();
     }
 
-    async drawRoundedImage(src, x, y, width, height, radius) {
+    loadImage(src) {
+        this.usedUrls.add(src);
+        if (this.imageCache.has(src)) return Promise.resolve(this.imageCache.get(src));
+
         return new Promise((resolve, reject) => {
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.referrerPolicy = 'no-referrer';
 
             img.onload = () => {
-                this.ctx.beginPath();
-                this.ctx.moveTo(x + radius, y);
-                this.ctx.lineTo(x + width - radius, y);
-                this.ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-                this.ctx.lineTo(x + width, y + height - radius);
-                this.ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-                this.ctx.lineTo(x + radius, y + height);
-                this.ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-                this.ctx.lineTo(x, y + radius);
-                this.ctx.quadraticCurveTo(x, y, x + radius, y);
-                this.ctx.closePath();
-
-                this.ctx.save();
-                this.ctx.clip();
-                this.ctx.drawImage(img, x, y, width, height);
-                this.ctx.restore();
-
-                resolve();
+                this.imageCache.set(src, img);
+                resolve(img);
             };
 
             img.onerror = () => reject(new Error('Erro ao carregar capa'));
             img.src = src;
         });
+    }
+
+    async drawRoundedImage(src, x, y, width, height, radius) {
+        const img = await this.loadImage(src);
+
+        this.ctx.beginPath();
+        this.ctx.moveTo(x + radius, y);
+        this.ctx.lineTo(x + width - radius, y);
+        this.ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        this.ctx.lineTo(x + width, y + height - radius);
+        this.ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        this.ctx.lineTo(x + radius, y + height);
+        this.ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        this.ctx.lineTo(x, y + radius);
+        this.ctx.quadraticCurveTo(x, y, x + radius, y);
+        this.ctx.closePath();
+
+        this.ctx.save();
+        this.ctx.clip();
+        this.ctx.drawImage(img, x, y, width, height);
+        this.ctx.restore();
     }
 
     async drawImage(src, x, y, width, height) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.referrerPolicy = 'no-referrer';
-            img.crossOrigin = 'anonymous';
-
-            img.onload = () => {
-                this.ctx.drawImage(img, x, y, width, height);
-                resolve();
-            };
-
-            img.onerror = () => {
-                console.warn('Não foi possível carregar Spotify Code');
-                resolve();
-            };
-
-            img.src = src;
-        });
+        let img;
+        try {
+            img = await this.loadImage(src);
+        } catch (_) {
+            console.warn('Não foi possível carregar Spotify Code');
+            return;
+        }
+        this.ctx.drawImage(img, x, y, width, height);
     }
 
     async drawImageCover(src, x, y, w, h) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.referrerPolicy = 'no-referrer';
+        const img = await this.loadImage(src);
+        const targetRatio = w / h;
+        const srcRatio = img.width / img.height;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
 
-            img.onload = () => {
-                const targetRatio = w / h;
-                const srcRatio = img.width / img.height;
-                let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (srcRatio > targetRatio) {
+            sw = img.height * targetRatio;
+            sx = (img.width - sw) / 2;
+        } else {
+            sh = img.width / targetRatio;
+            sy = (img.height - sh) / 2;
+        }
 
-                if (srcRatio > targetRatio) {
-                    sw = img.height * targetRatio;
-                    sx = (img.width - sw) / 2;
-                } else {
-                    sh = img.width / targetRatio;
-                    sy = (img.height - sh) / 2;
-                }
-
-                this.ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-                resolve();
-            };
-
-            img.onerror = () => reject(new Error('Erro ao carregar capa'));
-            img.src = src;
-        });
+        this.ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     }
 
     async drawCoverBackdrop(src, targetW, targetH) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.referrerPolicy = 'no-referrer';
+        const img = await this.loadImage(src);
+        const targetRatio = targetW / targetH;
+        const srcRatio = img.width / img.height;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
 
-            img.onload = () => {
-                const targetRatio = targetW / targetH;
-                const srcRatio = img.width / img.height;
-                let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (srcRatio > targetRatio) {
+            sw = img.height * targetRatio;
+            sx = (img.width - sw) / 2;
+        } else {
+            sh = img.width / targetRatio;
+            sy = (img.height - sh) / 2;
+        }
 
-                if (srcRatio > targetRatio) {
-                    sw = img.height * targetRatio;
-                    sx = (img.width - sw) / 2;
-                } else {
-                    sh = img.width / targetRatio;
-                    sy = (img.height - sh) / 2;
-                }
-
-                this.ctx.save();
-                this.ctx.filter = 'blur(6px) saturate(0.9) brightness(0.75)';
-                this.ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
-                this.ctx.restore();
-
-                resolve();
-            };
-
-            img.onerror = () => reject(new Error('Erro ao carregar capa'));
-            img.src = src;
-        });
+        this.ctx.save();
+        this.ctx.filter = 'blur(6px) saturate(0.9) brightness(0.75)';
+        this.ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        this.ctx.restore();
     }
 }

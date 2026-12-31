@@ -1,5 +1,5 @@
 
-import ColorThief from 'colorthief';
+import { getPaletteSync } from 'colorthief';
 
 
 export async function extractPalette(imgUrl) {
@@ -10,15 +10,11 @@ export async function extractPalette(imgUrl) {
         
         img.onload = () => {
             try {
-                const colorThief = new ColorThief();
-                const dominantColor = colorThief.getColor(img);
-                const palette = colorThief.getPalette(img, 5);
-                
-                const rgbToHex = (r, g, b) => `#${[r, g, b].map(x => x.toString(16).padStart(2, '0')).join('')}`;
-                
+                const palette = getPaletteSync(img, { colorCount: 5, colorSpace: 'rgb' }).map(color => color.hex());
+
                 resolve({
-                    dominant: rgbToHex(...dominantColor),
-                    palette: palette.map(color => rgbToHex(...color))
+                    dominant: palette[0],
+                    palette
                 });
             } catch (error) {
                 reject(error);

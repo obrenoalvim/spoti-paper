@@ -33,7 +33,7 @@ export const ORIENTATION_LAYOUTS = {
         },
         poster: {
             BACKGROUND: 'radial',
-            PALETTE: { START_X: 692, START_Y: 1120, ...PALETTE_UNIT },
+            PALETTE: { START_X: 406, START_Y: 1120, ...PALETTE_UNIT },
             DURATION: { X: 960, Y: 130, ALIGN: 'right' },
             TITLE: { X: 540, Y: 1180, ALIGN: 'center' },
             TEXT_MAX_WIDTH: 900,

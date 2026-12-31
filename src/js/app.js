@@ -207,26 +207,7 @@ export class SpotifyWallpaperApp {
                                 await this.renderer.reset();
             }
 
-            let trackData;
-
-            if (this.auth.isAuthenticated()) {
-                if (parsed.type === 'track') {
-                    trackData = await this.api.getTrackData(parsed.id);
-                } else if (parsed.type === 'album') {
-                    trackData = await this.api.getAlbumData(parsed.id);
-                }
-            } else {
-                const oembedData = await this.api.getOEmbedData(url);
-                trackData = {
-                    type: parsed.type,
-                    id: parsed.id,
-                    trackTitle: oembedData.title || 'Título Desconhecido',
-                    subtitleText: (oembedData.author_name || 'Artista Desconhecido').replace(/^by\s+/i, ''),
-                    durationMs: 0,
-                    albumCover: oembedData.thumbnail_url,
-                    spotifyUrl: url
-                };
-            }
+            const { trackData, notice } = await this.api.getLinkData(url, parsed);
 
             if (!trackData.albumCover) {
                 throw new Error('Capa do álbum não encontrada');
@@ -257,6 +238,8 @@ export class SpotifyWallpaperApp {
             
                         document.getElementById('downloadBtn').disabled = false;
 
+            if (notice) showError(notice);
+
         } catch (error) {
             showError('Erro ao gerar wallpaper: ' + error.message);
         } finally {
@@ -277,7 +260,7 @@ export class SpotifyWallpaperApp {
                 type: 'album',
                 id: parsed?.id || 'unknown',
                 trackTitle: oembedData.title || 'Album',
-                subtitleText: (oembedData.author_name || 'Spotify').replace(/^by\s+/i, ''),
+                subtitleText: 'Imagine Dragons',
                 durationMs: 0,
                 albumCover: oembedData.thumbnail_url,
                 spotifyUrl: exampleUrl
@@ -285,6 +268,7 @@ export class SpotifyWallpaperApp {
 
 
             const colorData = await extractPalette(demoData.albumCover);
+            if (this.currentTrackData || input.value !== exampleUrl) return;
 
             this.currentTrackData = {
                 ...demoData,

@@ -6,23 +6,33 @@ export class SpotifyAPI {
         this.auth = auth;
     }
 
-        async apiCall(endpoint) {
+        async apiCall(endpoint, retried = false) {
         if (!this.auth.isAuthenticated()) {
             throw new Error('Token de acesso não disponível');
         }
 
-        const response = await fetch(`${SPOTIFY_CONFIG.API_BASE_URL}${endpoint}`, {
+        const url = endpoint.startsWith('https://') ? endpoint : `${SPOTIFY_CONFIG.API_BASE_URL}${endpoint}`;
+        const response = await fetch(url, {
             headers: {
                 'Authorization': `Bearer ${this.auth.getAccessToken()}`,
             },
         });
 
-        if (response.status === 401) {
-                        this.auth.logout();
-            throw new Error('Token expirado. Faça login novamente.');
+        if (response.status === 401 || response.status === 403) {
+            this.auth.logout();
+            const error = new Error(response.status === 401
+                ? 'Seu login no Spotify venceu. Geramos sem ele, então artista e duração não aparecem.'
+                : 'O Spotify não liberou esta conta para o app. Geramos sem login, então artista e duração não aparecem.');
+            error.name = 'SpotifyAuthError';
+            throw error;
         }
 
         if (response.status === 429) {
+            const waitSeconds = Number(response.headers.get('Retry-After') ?? 1);
+            if (!retried && waitSeconds <= 10) {
+                await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+                return this.apiCall(endpoint, true);
+            }
             throw new Error('Muitas requisições ao Spotify. Aguarde alguns instantes e tente novamente.');
         }
 
@@ -31,6 +41,34 @@ export class SpotifyAPI {
         }
 
         return response.json();
+    }
+
+    async getLinkData(url, parsed) {
+        let notice;
+        if (this.auth.isAuthenticated() && (parsed.type === 'track' || parsed.type === 'album')) {
+            try {
+                const trackData = parsed.type === 'track'
+                    ? await this.getTrackData(parsed.id)
+                    : await this.getAlbumData(parsed.id);
+                return { trackData };
+            } catch (error) {
+                if (error.name !== 'SpotifyAuthError') throw error;
+                notice = error.message;
+            }
+        }
+
+        const oembedUrl = url.startsWith('spotify:') ? `https://open.spotify.com/${parsed.type}/${parsed.id}` : url;
+        const oembedData = await this.getOEmbedData(oembedUrl);
+        const trackData = {
+            type: parsed.type,
+            id: parsed.id,
+            trackTitle: oembedData.title || 'Título Desconhecido',
+            subtitleText: (oembedData.author_name || '').replace(/^by\s+/i, ''),
+            durationMs: 0,
+            albumCover: oembedData.thumbnail_url,
+            spotifyUrl: oembedUrl
+        };
+        return { trackData, notice };
     }
 
         async getTrackData(trackId) {
@@ -59,22 +97,7 @@ export class SpotifyAPI {
         });
         
                 while (nextUrl) {
-            const response = await fetch(nextUrl, {
-                headers: {
-                    'Authorization': `Bearer ${this.auth.getAccessToken()}`,
-                },
-            });
-
-            if (response.status === 401) {
-                this.auth.logout();
-                throw new Error('Token expirado. Faça login novamente.');
-            }
-
-            if (!response.ok) {
-                throw new Error(`Erro da API: ${response.status}`);
-            }
-
-            const pageData = await response.json();
+            const pageData = await this.apiCall(nextUrl);
 
             pageData.items.forEach(track => {
                 totalDurationMs += track.duration_ms;

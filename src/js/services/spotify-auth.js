@@ -18,15 +18,17 @@ export class SpotifyAuth {
     }
 
         async authenticate() {
-        const codeVerifier = generateRandomString(64);
-        const codeChallenge = await generateCodeChallenge(codeVerifier);
-
-        sessionStorage.setItem('code_verifier', codeVerifier);
-
         if (!SPOTIFY_CONFIG.CLIENT_ID || !SPOTIFY_CONFIG.REDIRECT_URI) {
             showError('Configuração do Spotify ausente. Defina CLIENT_ID e REDIRECT_URI nas variáveis de ambiente.');
             return;
         }
+
+        const codeVerifier = generateRandomString(64);
+        const codeChallenge = await generateCodeChallenge(codeVerifier);
+        const state = generateRandomString(16);
+
+        sessionStorage.setItem('code_verifier', codeVerifier);
+        sessionStorage.setItem('oauth_state', state);
 
         const authUrl = new URL(SPOTIFY_CONFIG.AUTH_URL);
         authUrl.searchParams.append('client_id', SPOTIFY_CONFIG.CLIENT_ID);
@@ -35,6 +37,7 @@ export class SpotifyAuth {
         authUrl.searchParams.append('code_challenge_method', 'S256');
         authUrl.searchParams.append('code_challenge', codeChallenge);
         authUrl.searchParams.append('scope', SPOTIFY_CONFIG.SCOPES);
+        authUrl.searchParams.append('state', state);
 
         window.location = authUrl;
     }
@@ -44,13 +47,28 @@ export class SpotifyAuth {
         const code = urlParams.get('code');
         const error = urlParams.get('error');
 
+        if (!code && !error) return;
+
+        const codeVerifier = sessionStorage.getItem('code_verifier');
+        const savedState = sessionStorage.getItem('oauth_state');
+        sessionStorage.removeItem('code_verifier');
+        sessionStorage.removeItem('oauth_state');
+        window.history.replaceState({}, document.title, window.location.pathname);
+
         if (error) {
-            showError('Erro na autenticação: ' + error);
+            showError(error === 'access_denied'
+                ? 'Você não autorizou o acesso. Dá para usar sem login.'
+                : 'Erro na autenticação: ' + error);
             return;
         }
 
         if (code) {
-            const codeVerifier = sessionStorage.getItem('code_verifier');
+            const state = urlParams.get('state');
+            if (!state || state !== savedState) {
+                showError('Não foi possível confirmar o login. Tente conectar de novo.');
+                return;
+            }
+
             if (!codeVerifier) {
                 showError('Code verifier não encontrado');
                 return;
@@ -77,8 +95,6 @@ export class SpotifyAuth {
                     this.accessToken = data.access_token;
                     sessionStorage.setItem('spotify_access_token', this.accessToken);
                     this.updateAuthStatus(true);
-                    
-                                        window.history.replaceState({}, document.title, window.location.pathname);
                 } else {
                     showError('Erro ao obter token: ' + (data.error_description || data.error));
                 }

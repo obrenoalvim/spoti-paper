@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>spotiPaper — Gerador de Wallpaper Spotify | 1080×1920 PNG</title>
+    <title>spotiPaper: Gerador de Wallpaper Spotify | 1080×1920 PNG</title>
 
     <meta name="description" content="Gere wallpapers 1080×1920 personalizados a partir de músicas e álbuns do Spotify. Extrai automaticamente a paleta de cores da capa do álbum e cria um layout minimalista. Download gratuito em PNG.">
     <meta name="keywords" content="gerador de wallpaper Spotify, papel de parede Spotify, wallpaper álbum Spotify, paleta de cores capa álbum, wallpaper musical 1080x1920, Spotify wallpaper generator, spotiPaper">
@@ -16,20 +16,20 @@
         <meta property="og:type" content="website">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:site_name" content="spotiPaper">
-    <meta property="og:title" content="spotiPaper — Gerador de Wallpaper Spotify 1080×1920">
+    <meta property="og:title" content="spotiPaper: Gerador de Wallpaper Spotify 1080×1920">
     <meta property="og:description" content="Gere wallpapers 1080×1920 personalizados a partir de músicas e álbuns do Spotify. Paleta de cores extraída automaticamente da capa do álbum. Download gratuito em PNG.">
     <meta property="og:url" content="https://spotipaper.vercel.app/">
     <meta property="og:image" content="https://spotipaper.vercel.app/og-image.png">
-    <meta property="og:image:alt" content="spotiPaper — Gerador de Wallpaper Spotify">
+    <meta property="og:image:alt" content="spotiPaper: Gerador de Wallpaper Spotify">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
         <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@obrenoalvim">
-    <meta name="twitter:title" content="spotiPaper — Gerador de Wallpaper Spotify 1080×1920">
+    <meta name="twitter:title" content="spotiPaper: Gerador de Wallpaper Spotify 1080×1920">
     <meta name="twitter:description" content="Gere wallpapers 1080×1920 personalizados a partir de músicas e álbuns do Spotify. Paleta de cores extraída automaticamente. Download gratuito em PNG.">
     <meta name="twitter:image" content="https://spotipaper.vercel.app/og-image.png">
-    <meta name="twitter:image:alt" content="spotiPaper — Gerador de Wallpaper Spotify">
+    <meta name="twitter:image:alt" content="spotiPaper: Gerador de Wallpaper Spotify">
 
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -122,7 +122,7 @@
             "name": "Preciso de conta no Spotify para usar o spotiPaper?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Não. Sem login, o app usa o oEmbed do Spotify para obter metadados básicos (título, artista e capa). Com login via OAuth2, você obtém dados completos como duração das faixas."
+              "text": "Não. Sem login, o app usa o oEmbed do Spotify para obter metadados básicos (título e capa), e você digita o artista no campo Subtítulo. Com login via OAuth2, você obtém dados completos, como artista e duração. O Spotify só aceita o login de contas liberadas pelo dono do app."
             }
           },
           {
@@ -186,7 +186,7 @@
                 <input type="radio" name="deckTab" id="tabEstilo" class="tab-radio">
                 <input type="radio" name="deckTab" id="tabAvancado" class="tab-radio">
 
-                <nav class="tab-nav" role="tablist" aria-label="Seções de controle">
+                <nav class="tab-nav" aria-label="Seções de controle">
                     <label for="tabBasico">Básico</label>
                     <label for="tabEstilo">Estilo</label>
                     <label for="tabAvancado">Avançado</label>
@@ -196,8 +196,8 @@
                     <section id="panelBasico" class="tab-panel">
                         <div class="input-group">
                             <label for="spotifyUrl">URL do Spotify</label>
-                            <input type="url" id="spotifyUrl" inputmode="url" placeholder="https://open.spotify.com/track/..." aria-describedby="urlHelp" />
-                            <small id="urlHelp" class="help-text">Música ou álbum do Spotify</small>
+                            <input type="url" id="spotifyUrl" inputmode="url" placeholder="Link de música, álbum, playlist ou artista" aria-describedby="urlHelp" />
+                            <small id="urlHelp" class="help-text">Música, álbum, playlist ou artista do Spotify</small>
                         </div>
 
                         <button class="btn" id="generateBtn" aria-busy="false">Gerar Wallpaper</button>
@@ -326,7 +326,7 @@
                             <summary>Como funciona</summary>
                             <ol>
                                 <li>Conecte-se com sua conta Spotify (opcional)</li>
-                                <li>Cole a URL de uma música ou álbum do Spotify</li>
+                                <li>Cole a URL de uma música, álbum, playlist ou artista do Spotify</li>
                                 <li>A capa e a paleta de cores são extraídas automaticamente</li>
                                 <li>Ajuste o estilo do wallpaper</li>
                                 <li>Baixe sua criação em PNG</li>

@@ -4,14 +4,6 @@
 
 ## Pending Changes
 
-### Add automatic retry/backoff for Spotify 429 responses
-- **Category:** Bug
-- **What:** `apiCall` in `src/js/services/spotify-api.js` now surfaces a clearer message on HTTP 429, but it still fails the whole generation instead of honoring Spotify's `Retry-After` header and retrying once. A short backoff-and-retry would make the app resilient to brief rate-limit spikes (e.g. long albums that paginate track pages).
-- **Where:** `src/js/services/spotify-api.js` (`apiCall`, `getAlbumData` pagination loop)
-- **Why:** Spotify enforces per-app rate limits; a busy period currently surfaces as a hard error to the user with no automatic recovery.
-- **Risk:** Low-medium — needs care to avoid infinite retry loops and to keep the UI responsive.
-- **Effort:** Low
-
 ### No `.env.example` committed
 - **Category:** UI-UX (DX/onboarding)
 - **What:** README instructs contributors to "Create a `.env` file with the keys below", but there's no `.env.example` to copy from. Local tooling blocked writing one directly (env-file deny rule), so it needs to be added by hand:
@@ -24,14 +16,6 @@
 - **Why:** Faster, less error-prone onboarding for new contributors.
 - **Risk:** None.
 - **Effort:** Low
-
-### No test runner / tests for shipped logic
-- **Category:** Test
-- **What:** `package.json` has no test script or test framework. Pure-logic modules like `src/js/utils/spotify-utils.js` (`parseSpotifyUrl`, `toSpotifyUri`, `generateSpotifyCodeUrl`), `src/js/utils/format-utils.js` (`msToText`, `wrapText`) and `src/js/utils/crypto-utils.js` are good candidates for unit tests once a runner is chosen, but adding a new dependency was out of scope for this pass.
-- **Where:** `src/js/utils/*.js`
-- **Why:** These are shipped, user-facing code paths (URL parsing feeds directly into whether "Generate Wallpaper" works) with zero automated coverage today.
-- **Risk:** None to queue; adding a framework is a dependency decision for the maintainer.
-- **Effort:** Medium
 
 ### Repo-wide Prettier formatting drift
 - **Category:** Refactor

@@ -1,8 +1,10 @@
-# spotiPaper — Gerador de Wallpaper Spotify
+# spotiPaper: Gerador de Wallpaper Spotify
+
+> Aplicação web gratuita que transforma músicas e álbuns do Spotify em papel de parede.
 
 ## O que é
 
-spotiPaper é uma aplicação web gratuita que gera wallpapers 1080×1920 personalizados a partir de músicas e álbuns do Spotify. O app extrai automaticamente a paleta de cores da capa do álbum e cria um layout minimalista pronto para download em PNG.
+spotiPaper é uma aplicação web gratuita que gera wallpapers personalizados, em retrato (1080×1920) ou paisagem (1920×1080), a partir de músicas e álbuns do Spotify. O app extrai automaticamente a paleta de cores da capa do álbum e cria um layout minimalista pronto para download em PNG.
 
 ## Para quem é
 
@@ -13,16 +15,16 @@ spotiPaper é uma aplicação web gratuita que gera wallpapers 1080×1920 person
 ## Como funciona
 
 1. Conecte-se opcionalmente com sua conta Spotify (via OAuth2 PKCE) para obter metadados completos
-2. Cole a URL de uma música ou álbum do Spotify (ex.: https://open.spotify.com/track/...)
+2. Cole a URL de uma música, álbum, playlist ou artista do Spotify (ex.: https://open.spotify.com/track/...)
 3. O app extrai a capa do álbum e gera uma paleta de 5 cores com ColorThief
-4. Um wallpaper 1080×1920 é renderizado no Canvas com gradiente, paleta, título, artista e Spotify Code
+4. O wallpaper é renderizado no Canvas com gradiente, paleta, título, artista e Spotify Code
 5. Baixe o resultado em PNG com um clique
 
 ## Principais funcionalidades
 
-- Geração de wallpaper 1080×1920 (formato portrait para celular)
+- Wallpaper em retrato (1080×1920) para celular ou paisagem (1920×1080) para computador
 - Extração automática de paleta de cores da capa do álbum
-- Suporte a músicas e álbuns do Spotify
+- Suporte a músicas, álbuns, playlists e artistas do Spotify
 - Funciona sem login via fallback oEmbed (metadados básicos)
 - Com login OAuth2 PKCE: dados completos incluindo duração
 - Personalização: cor de fundo, cor de acento, gradiente, vinheta, cor do texto
@@ -31,16 +33,13 @@ spotiPaper é uma aplicação web gratuita que gera wallpapers 1080×1920 person
 
 ## Tecnologias
 
-- Vite 5 (bundler)
+- Vite 8 (bundler)
 - ColorThief (extração de paleta)
 - Spotify Web API + oEmbed
 - Canvas API (renderização)
 - OAuth2 PKCE (autenticação client-side)
 
-## URL
+## Links
 
-https://spotipaper.vercel.app/
-
-## Repositório
-
-https://github.com/obrenoalvim/spoti-paper
+- [Aplicação](https://spotipaper.vercel.app/): cole um link do Spotify e baixe o wallpaper
+- [Código](https://github.com/obrenoalvim/spoti-paper): repositório e documentação

@@ -2,11 +2,7 @@
 
 export function generateRandomString(length) {
     const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-    let text = '';
-    for (let i = 0; i < length; i++) {
-        text += possible.charAt(Math.floor(Math.random() * possible.length));
-    }
-    return text;
+    return Array.from(crypto.getRandomValues(new Uint32Array(length)), (n) => possible[n % possible.length]).join('');
 }
 
 
