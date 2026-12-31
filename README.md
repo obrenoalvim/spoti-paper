@@ -18,6 +18,8 @@ A 1080×1920 PNG built from the cover art colors. Works without login.
 
 [Features](#features) · [Running it](#running-it) · [How to use](#how-to-use) · [Technical notes](#technical-notes) · [FAQ](#faq)
 
+<img src=".github/social-preview.png" alt="spoti-paper: Wallpapers from your Spotify favorites." width="860">
+
 </div>
 
 ---
