@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Drawings started one after another no longer mix together when you change options quickly.
 - The color palette in the portrait Poster style is centered.
 - A refused or failed login no longer shows its error again on every reload, and refusing access is explained in plain words.
+- Long titles and subtitles are shrunk or cut with an ellipsis, so they no longer run over the Spotify Code, the cover or the palette, and their lines no longer overlap at large sizes.
 
 ### Security
 

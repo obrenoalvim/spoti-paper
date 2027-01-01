@@ -1,6 +1,6 @@
 
 import { PORTRAIT_SIZE, LANDSCAPE_SIZE, ORIENTATION_LAYOUTS, FONT_CONFIG, COLOR_CONFIG } from '../config.js';
-import { wrapText } from '../utils/format-utils.js';
+import { fitText, textRoom, SUBTITLE_LINE_HEIGHT, TITLE_GAP } from '../utils/text-fit.js';
 import { RenderQueue } from '../utils/render-queue.js';
 
 function mixColor(c1, c2, t) {
@@ -103,13 +103,9 @@ export class CanvasRenderer {
             this.renderDuration(data.durationText, cfg.DURATION);
         }
 
-        const titleOverride = (this.settings.titleOverride || '').trim();
-        const titleBottomY = this.renderTitle(titleOverride || data.trackTitle || '', cfg.TITLE, cfg.TEXT_MAX_WIDTH);
-
-        if (this.settings.showSubtitle !== false) {
-            const subtitleText = (this.settings.subtitleOverride || '').trim() || data.subtitleText || '';
-            this.renderSubtitle(subtitleText, { X: cfg.TITLE.X, Y: titleBottomY, ALIGN: cfg.TITLE.ALIGN }, cfg.TEXT_MAX_WIDTH);
-        }
+        const titleFit = this.fitTitle(data, cfg);
+        this.renderTitle(titleFit, cfg.TITLE);
+        this.renderSubtitle(titleFit, cfg.TITLE);
 
         await this.renderAlbumCover(data.albumCover, cfg.COVER);
         await this.renderSpotifyCode(data.spotifyCodeImageUrl, cfg.SPOTIFY_CODE);
@@ -141,13 +137,9 @@ export class CanvasRenderer {
 
         await this.renderAlbumCover(data.albumCover, cfg.COVER);
 
-        const titleOverride = (this.settings.titleOverride || '').trim();
-        const titleBottomY = this.renderTitle(titleOverride || data.trackTitle || '', cfg.TITLE, cfg.TEXT_MAX_WIDTH);
-
-        if (this.settings.showSubtitle !== false) {
-            const subtitleText = (this.settings.subtitleOverride || '').trim() || data.subtitleText || '';
-            this.renderSubtitle(subtitleText, { X: cfg.TITLE.X, Y: titleBottomY, ALIGN: cfg.TITLE.ALIGN }, cfg.TEXT_MAX_WIDTH);
-        }
+        const titleFit = this.fitTitle(data, cfg);
+        this.renderTitle(titleFit, cfg.TITLE);
+        this.renderSubtitle(titleFit, cfg.TITLE);
 
         await this.renderSpotifyCode(data.spotifyCodeImageUrl, cfg.SPOTIFY_CODE);
     }
@@ -286,38 +278,51 @@ export class CanvasRenderer {
         this.ctx.fillText(durationText, pos.X, pos.Y);
     }
 
-    renderTitle(title, pos, maxWidth) {
-        const lineHeight = pos.LINE_HEIGHT || 55;
-        const size = this.settings.titleFontSize || pos.SIZE || FONT_CONFIG.TITLE_SIZE;
-
-        this.ctx.fillStyle = this.getTextColor();
-        this.ctx.font = this.buildFont('bold', size);
-        this.ctx.textAlign = pos.ALIGN || 'left';
-        this.ctx.textBaseline = 'top';
-
-        const titleText = (title || '').toUpperCase();
-        const titleLines = wrapText(this.ctx, titleText, maxWidth);
-
-        titleLines.forEach((line, index) => {
-            this.ctx.fillText(line, pos.X, pos.Y + (index * lineHeight));
-        });
-
-        return pos.Y + (titleLines.length * lineHeight) + 10;
+    measureLine(text, weight, size) {
+        this.ctx.font = this.buildFont(weight, size);
+        return this.ctx.measureText(text).width;
     }
 
-    renderSubtitle(subtitle, pos, maxWidth) {
-        const lineHeight = pos.LINE_HEIGHT || 32;
+    fitTitle(data, cfg) {
+        const { TITLE, TEXT_MAX_WIDTH } = cfg;
+        const titleOverride = (this.settings.titleOverride || '').trim();
+        const subtitleOverride = (this.settings.subtitleOverride || '').trim();
+        const showSubtitle = this.settings.showSubtitle !== false;
 
+        return fitText({
+            measure: (text, weight, size) => this.measureLine(text, weight, size),
+            title: titleOverride || data.trackTitle || '',
+            subtitle: showSubtitle ? (subtitleOverride || data.subtitleText || '') : '',
+            size: this.settings.titleFontSize || TITLE.SIZE || FONT_CONFIG.TITLE_SIZE,
+            lineRatio: (TITLE.LINE_HEIGHT || 55) / (TITLE.SIZE || FONT_CONFIG.TITLE_SIZE),
+            maxWidth: TEXT_MAX_WIDTH,
+            maxHeight: textRoom(cfg, this.settings)
+        });
+    }
+
+    renderTitle(fit, pos) {
         this.ctx.fillStyle = this.getTextColor();
-        this.ctx.font = this.buildFont('normal', pos.SIZE || FONT_CONFIG.SUBTITLE_SIZE);
+        this.ctx.font = this.buildFont('bold', fit.size);
         this.ctx.textAlign = pos.ALIGN || 'left';
         this.ctx.textBaseline = 'top';
 
-        const subtitleText = (subtitle || '').toUpperCase();
-        const subtitleLines = wrapText(this.ctx, subtitleText, maxWidth);
+        fit.titleLines.forEach((line, index) => {
+            this.ctx.fillText(line, pos.X, pos.Y + (index * fit.lineHeight));
+        });
+    }
 
-        subtitleLines.forEach((line, index) => {
-            this.ctx.fillText(line, pos.X, pos.Y + (index * lineHeight));
+    renderSubtitle(fit, pos) {
+        if (fit.subtitleLines.length === 0) return;
+
+        const y = pos.Y + (fit.titleLines.length * fit.lineHeight) + TITLE_GAP;
+
+        this.ctx.fillStyle = this.getTextColor();
+        this.ctx.font = this.buildFont('normal', FONT_CONFIG.SUBTITLE_SIZE);
+        this.ctx.textAlign = pos.ALIGN || 'left';
+        this.ctx.textBaseline = 'top';
+
+        fit.subtitleLines.forEach((line, index) => {
+            this.ctx.fillText(line, pos.X, y + (index * SUBTITLE_LINE_HEIGHT));
         });
     }
 

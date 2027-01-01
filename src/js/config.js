@@ -86,7 +86,7 @@ export const ORIENTATION_LAYOUTS = {
         vinyl: {
             PALETTE: { START_X: 340, START_Y: 130, ...PALETTE_UNIT },
             DURATION: { X: 960, Y: 140, ALIGN: 'right' },
-            TITLE: { X: 540, Y: 1660, ALIGN: 'center' },
+            TITLE: { X: 540, Y: 1560, ALIGN: 'center' },
             TEXT_MAX_WIDTH: 900,
             COVER: { SIZE: 620, BORDER_RADIUS: 0, X: 230, Y: 760, VINYL: { RING_COUNT: 5, RING_GAP: 24 } },
             SPOTIFY_CODE: { WIDTH: 520, HEIGHT: 123, X: 280, Y: 1780 }
@@ -123,7 +123,7 @@ export const ORIENTATION_LAYOUTS = {
             PALETTE: { START_X: 1350, START_Y: 90, ...PALETTE_UNIT, COLOR_WIDTH: 56, COLOR_HEIGHT: 20, COLOR_GAP: 8 },
             DURATION: { X: 1820, Y: 100, ALIGN: 'right' },
             TITLE: { X: 320, Y: 855, ALIGN: 'left' },
-            TEXT_MAX_WIDTH: 1300,
+            TEXT_MAX_WIDTH: 1200,
             COVER: { SIZE: 180, BORDER_RADIUS: 8, X: 100, Y: 800 },
             SPOTIFY_CODE: { WIDTH: 260, HEIGHT: 62, X: 1560, Y: 918 }
         },
@@ -132,7 +132,7 @@ export const ORIENTATION_LAYOUTS = {
             MOSAIC: { TILE: 160 },
             PALETTE: { START_X: 100, START_Y: 100, ...PALETTE_UNIT },
             DURATION: { X: 1820, Y: 110, ALIGN: 'right' },
-            TITLE: { X: 100, Y: 860, ALIGN: 'left' },
+            TITLE: { X: 100, Y: 760, ALIGN: 'left' },
             TEXT_MAX_WIDTH: 900,
             COVER: { SIZE: 360, BORDER_RADIUS: 8, X: 1460, Y: 660 },
             SPOTIFY_CODE: { WIDTH: 460, HEIGHT: 109, X: 100, Y: 940 }
@@ -157,7 +157,7 @@ export const ORIENTATION_LAYOUTS = {
         vinyl: {
             PALETTE: { START_X: 100, START_Y: 100, ...PALETTE_UNIT },
             DURATION: { X: 1820, Y: 110, ALIGN: 'right' },
-            TITLE: { X: 960, Y: 940, ALIGN: 'center' },
+            TITLE: { X: 960, Y: 860, ALIGN: 'center' },
             TEXT_MAX_WIDTH: 1100,
             COVER: { SIZE: 560, BORDER_RADIUS: 0, X: 680, Y: 140, VINYL: { RING_COUNT: 5, RING_GAP: 22 } },
             SPOTIFY_CODE: { WIDTH: 460, HEIGHT: 109, X: 730, Y: 700 }
